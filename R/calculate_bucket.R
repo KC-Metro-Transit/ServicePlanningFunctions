@@ -12,8 +12,8 @@
 #'
 #' @export
 #' @examples
-#' #cars <- mtcars
-#' #test <-calculate_bucket(values_df = cars$mpg)
+#' #df <- data.frame(val = seq(-100, 100, 10))
+#' #test <-calculate_bucket(values_df = df$val)
 #'
 calculate_bucket <- function(
   values_df,
@@ -89,11 +89,22 @@ calculate_bucket <- function(
       colors = c(color_center, color_above),
       space = "Lab"
     ) #(breaks_above) #only pos bins, all neg are zero
+    pos_out <- color_val(length(breaks_above))
+
+    color_val <- c(
+      pos_out
+    )
   } else if (sum(breaks_above) == 0) {
     color_val <- grDevices::colorRampPalette(
       colors = c(color_below, color_center),
       space = "Lab"
     ) #(breaks_below) #only neg bins, all pos are zero
+
+    neg_out <- color_val(length(breaks_below))
+
+    color_val <- c(
+      neg_out
+    )
   } else {
     # create symmetric colors with max_bin_oneside+1 (considering white color) then take white out
     # then for each side take the effective ones (drop the ones not needed)

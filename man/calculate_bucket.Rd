@@ -36,7 +36,7 @@ If data contains negative and positive values, breaks are split at zero.
 Used primarily as an input to chloropleth mapping.
 }
 \examples{
-#cars <- mtcars
-#test <-calculate_bucket(values_df = cars$mpg)
+#df <- data.frame(val = seq(-100, 100, 10))
+#test <-calculate_bucket(values_df = df$val)
 
 }
