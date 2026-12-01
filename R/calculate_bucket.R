@@ -22,7 +22,7 @@ calculate_bucket <- function(
   color_above = '#2166ac',
   color_center = 'white'
 ) {
-  if (sum(unique(values_df)) == 0) {
+  if (all(values_df == 0)) {
     #handle cases where all values are zero
 
     breaks <- c(0, 0)
