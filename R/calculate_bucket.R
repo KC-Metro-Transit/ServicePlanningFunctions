@@ -62,7 +62,7 @@ calculate_bucket <- function(
 
     neg_df <- values_df[values_df < 0]
 
-    neg_jenks <- BAMMtools::getJenksBreaks(neg_df, k = neg_bin_num) #
+    neg_jenks <- BAMMtools::getJenksBreaks(abs(neg_df), k = neg_bin_num) * -1 #
 
     pos_df <- values_df[values_df > 0]
 
