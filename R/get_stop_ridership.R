@@ -5,6 +5,7 @@
 #' @param route Numeric. The route identifiers of interest or "All" to return all routes. Values to be treated as characters to allow for non-numeric route identifiers.
 #' Can accept multiple values as a vector.
 #' @param stop_id A vector of stop IDs or "All" if all stops on a route are of interest.
+#' @param sched_day_type_coded_num Numeric. Day of the week. 0 - Weekday, 1 - Saturday, 2 - Sunday. Can accept multiple values as a vector.
 #' @param tbird_connection The connection object created by connect_to_tbird()
 #'
 #' @returns A dataframe of stop activity for selected routes, service changes and stops.
@@ -15,6 +16,7 @@ get_stop_ridership <- function(
   service_change_num,
   route,
   stop_id,
+  sched_day_type_coded_num,
   tbird_connection
 ) {
   return_all_stops <- if ("All" %in% stop_id) {
@@ -35,6 +37,7 @@ get_stop_ridership <- function(
       tbird_connection,
       glue::glue_sql(
         " SELECT [SERVICE_CHANGE_NUM]
+      ,[SCHED_DAY_TYPE_CODED_NUM] as day_code,
       ,[SERVICE_RTE_NUM] as route
       ,[EXPRESS_LOCAL_CD]
       ,[TRIP_ID]
@@ -54,8 +57,10 @@ get_stop_ridership <- function(
       ,[OBSERVED_TRIPS]
   FROM [DP].[STOP_ACTIVITY_DETAIL]
   WHERE [SERVICE_CHANGE_NUM] IN ({vals1*})
+  AND SCHED_DAY_TYPE_CODED_NUM IN ({vals2*})
   ",
         vals1 = service_change_num,
+        vals2 = sched_day_type_coded_num,
         .con = tbird_connection
       )
     )
@@ -65,6 +70,7 @@ get_stop_ridership <- function(
       tbird_connection,
       glue::glue_sql(
         "SELECT [SERVICE_CHANGE_NUM]
+      ,[SCHED_DAY_TYPE_CODED_NUM] as day_code,
       ,[SERVICE_RTE_NUM] as route
        ,[EXPRESS_LOCAL_CD]
       ,[TRIP_ID]
@@ -85,9 +91,11 @@ get_stop_ridership <- function(
   FROM [DP].[STOP_ACTIVITY_DETAIL]
   WHERE [SERVICE_CHANGE_NUM] IN ({vals1*})
 AND SERVICE_RTE_NUM IN ({vals2*})
+AND SCHED_DAY_TYPE_CODED_NUM IN ({vals3*})
   ",
         vals1 = service_change_num,
         vals2 = route,
+        vals3 = sched_day_type_coded_num,
         .con = tbird_connection
       )
     )
@@ -97,6 +105,7 @@ AND SERVICE_RTE_NUM IN ({vals2*})
       tbird_connection,
       glue::glue_sql(
         "SELECT [SERVICE_CHANGE_NUM]
+      ,[SCHED_DAY_TYPE_CODED_NUM] as day_code,
       ,[SERVICE_RTE_NUM] as route
        ,[EXPRESS_LOCAL_CD]
       ,[TRIP_ID]
@@ -117,9 +126,11 @@ AND SERVICE_RTE_NUM IN ({vals2*})
   FROM [DP].[STOP_ACTIVITY_DETAIL]
   WHERE [SERVICE_CHANGE_NUM] IN ({vals1*})
 AND stop_id IN ({vals2*})
+AND SCHED_DAY_TYPE_CODED_NUM IN ({vals3*})
   ",
         vals1 = service_change_num,
         vals2 = stop_id,
+        vals3 = sched_day_type_coded_num,
         .con = tbird_connection
       )
     )
@@ -131,6 +142,7 @@ AND stop_id IN ({vals2*})
       tbird_connection,
       glue::glue_sql(
         " SELECT [SERVICE_CHANGE_NUM]
+      ,[SCHED_DAY_TYPE_CODED_NUM] as day_code,
       ,[SERVICE_RTE_NUM] as route
        ,[EXPRESS_LOCAL_CD]
       ,[TRIP_ID]
@@ -152,10 +164,12 @@ AND stop_id IN ({vals2*})
   WHERE [SERVICE_CHANGE_NUM] IN ({vals1*})
   AND SERVICE_RTE_NUM IN ({vals2*})
   AND STOP_ID IN ({vals3*})
+  AND SCHED_DAY_TYPE_CODED_NUM IN ({vals4*})
   ",
         vals1 = service_change_num,
         vals2 = route,
         vals3 = stop_id,
+        vals4 = sched_day_type_coded_num,
         .con = tbird_connection
       )
     )
@@ -176,7 +190,11 @@ AND stop_id IN ({vals2*})
       ),
 
       hour = as.character(arrive / 60),
-      day = 'Weekday'
+      day = dplyr::case_when(
+        day_code == 0 ~ 'Weekday',
+        day_code == 1 ~ 'Saturday',
+        day_code == 2 ~ 'Sunday'
+      )
     ) %>%
     tidyr::separate_wider_delim(
       hour,

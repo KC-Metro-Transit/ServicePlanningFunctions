@@ -4,7 +4,13 @@
 \alias{get_stop_ridership}
 \title{Get Stop Ridership from T-BIRD}
 \usage{
-get_stop_ridership(service_change_num, route, stop_id, tbird_connection)
+get_stop_ridership(
+  service_change_num,
+  route,
+  stop_id,
+  sched_day_type_coded_num,
+  tbird_connection
+)
 }
 \arguments{
 \item{service_change_num}{Numeric. The three-digit identifier of the service change.
@@ -14,6 +20,8 @@ Can accept multiple values as a vector.}
 Can accept multiple values as a vector.}
 
 \item{stop_id}{A vector of stop IDs or "All" if all stops on a route are of interest.}
+
+\item{sched_day_type_coded_num}{Numeric. Day of the week. 0 - Weekday, 1 - Saturday, 2 - Sunday. Can accept multiple values as a vector.}
 
 \item{tbird_connection}{The connection object created by connect_to_tbird()}
 }
