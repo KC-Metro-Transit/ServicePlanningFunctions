@@ -37,7 +37,7 @@ get_stop_ridership <- function(
       tbird_connection,
       glue::glue_sql(
         " SELECT [SERVICE_CHANGE_NUM]
-      ,[SCHED_DAY_TYPE_CODED_NUM] as day_code,
+      ,[SCHED_DAY_TYPE_CODED_NUM] as day_code
       ,[SERVICE_RTE_NUM] as route
       ,[EXPRESS_LOCAL_CD]
       ,[TRIP_ID]
@@ -70,7 +70,7 @@ get_stop_ridership <- function(
       tbird_connection,
       glue::glue_sql(
         "SELECT [SERVICE_CHANGE_NUM]
-      ,[SCHED_DAY_TYPE_CODED_NUM] as day_code,
+      ,[SCHED_DAY_TYPE_CODED_NUM] as day_code
       ,[SERVICE_RTE_NUM] as route
        ,[EXPRESS_LOCAL_CD]
       ,[TRIP_ID]
@@ -105,7 +105,7 @@ AND SCHED_DAY_TYPE_CODED_NUM IN ({vals3*})
       tbird_connection,
       glue::glue_sql(
         "SELECT [SERVICE_CHANGE_NUM]
-      ,[SCHED_DAY_TYPE_CODED_NUM] as day_code,
+      ,[SCHED_DAY_TYPE_CODED_NUM] as day_code
       ,[SERVICE_RTE_NUM] as route
        ,[EXPRESS_LOCAL_CD]
       ,[TRIP_ID]
@@ -142,7 +142,7 @@ AND SCHED_DAY_TYPE_CODED_NUM IN ({vals3*})
       tbird_connection,
       glue::glue_sql(
         " SELECT [SERVICE_CHANGE_NUM]
-      ,[SCHED_DAY_TYPE_CODED_NUM] as day_code,
+      ,[SCHED_DAY_TYPE_CODED_NUM] as day_code
       ,[SERVICE_RTE_NUM] as route
        ,[EXPRESS_LOCAL_CD]
       ,[TRIP_ID]
