@@ -5,7 +5,7 @@
 #' @param route Numeric. The route identifiers of interest or "All" to return all routes. Values to be treated as characters to allow for non-numeric route identifiers.
 #' Can accept multiple values as a vector.
 #' @param stop_id A vector of stop IDs or "All" if all stops on a route are of interest.
-#' @param sched_day_type_coded_num Numeric. Day of the week. 0 - Weekday, 1 - Saturday, 2 - Sunday. Can accept multiple values as a vector.
+#' @param sched_day_type_coded_num Numeric. Day of the week. 0 - Weekday, 1 - Saturday, 2 - Sunday. Defaults to Weekday. Can accept multiple values as a vector.
 #' @param tbird_connection The connection object created by connect_to_tbird()
 #'
 #' @returns A dataframe of stop activity for selected routes, service changes and stops.
@@ -16,7 +16,7 @@ get_stop_ridership <- function(
   service_change_num,
   route,
   stop_id,
-  sched_day_type_coded_num,
+  sched_day_type_coded_num = 0,
   tbird_connection
 ) {
   return_all_stops <- if ("All" %in% stop_id) {

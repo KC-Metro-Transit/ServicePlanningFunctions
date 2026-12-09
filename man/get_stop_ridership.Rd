@@ -8,7 +8,7 @@ get_stop_ridership(
   service_change_num,
   route,
   stop_id,
-  sched_day_type_coded_num,
+  sched_day_type_coded_num = 0,
   tbird_connection
 )
 }
@@ -21,7 +21,7 @@ Can accept multiple values as a vector.}
 
 \item{stop_id}{A vector of stop IDs or "All" if all stops on a route are of interest.}
 
-\item{sched_day_type_coded_num}{Numeric. Day of the week. 0 - Weekday, 1 - Saturday, 2 - Sunday. Can accept multiple values as a vector.}
+\item{sched_day_type_coded_num}{Numeric. Day of the week. 0 - Weekday, 1 - Saturday, 2 - Sunday. Defaults to Weekday. Can accept multiple values as a vector.}
 
 \item{tbird_connection}{The connection object created by connect_to_tbird()}
 }

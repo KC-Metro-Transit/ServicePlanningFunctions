@@ -11,6 +11,7 @@ get_stop_ridership_by_area(
   route = "All",
   tbird_connection,
   return_type = "interactive_map",
+  sched_day_type_coded_num = 0,
   time_period = c("AM", "PM", "MID", "XEV", "XNT"),
   activity_type = "ons",
   data_source = "LOCUS"
@@ -29,6 +30,8 @@ Can accept multiple values as a vector if you are returning a table. For maps, s
 \item{tbird_connection}{The connection object created by connect_to_tbird()}
 
 \item{return_type}{Character. Specify what you want to see. Options are "table" and "interactive_map".}
+
+\item{sched_day_type_coded_num}{Numeric. Day of the week. 0 - Weekday, 1 - Saturday, 2 - Sunday. Defaults to Weekday. Can accept multiple values as a vector.}
 
 \item{time_period}{Character. AM, PM, MID, XEV. XNT.}
 
