@@ -10,6 +10,11 @@
 #' @param x_axis Character. Grouping variable based on columns found in output from get_stop_ridership(). period, hour, route, route_name.
 #' @param activity_type Character. ons - Average Daily Boarding, offs - Average Daily Alightings, rider - Total Stop Activity
 #' @param split_by Character. Variable to split plots by based on columns found in output from get_trip_ridership. day, period. Defaults to no splitting.
+#' @param color_palette Character.A character string indicating the color map option to use. Nine options are available: "kcm", "magma", "inferno", "plasma",
+#' "viridis", "cividis", "rocket" , "mako"  or "turbo" .
+#' @param color_palette_direction Numeric. 	Sets the order of colors in the scale. If 1, the default,
+#' colors are as output by viridis_pal. If -1, the order of colors is reversed. If the color_palette is "kcm", options are 0 - 4 and will control the order
+#' of colors assigned to groups.
 #'
 #' @returns A ggplot2 plot of ons, offs, and load by Select Variable and Service Change from get_stop_ridership()
 #'
@@ -23,7 +28,9 @@ plot_stop_crosstab <- function(
   time_period = c("AM", "PM", "MID", "XEV", "XNT"),
   x_axis = 'period',
   activity_type = 'ons',
-  split_by = NULL
+  split_by = NULL,
+  color_palette = "viridis",
+  color_palette_direction = 1
 ) {
   if (x_axis == dplyr::coalesce(split_by, "No Split")) {
     cli::cli_abort(c(
@@ -205,7 +212,6 @@ plot_stop_crosstab <- function(
   if (is.null(split_by)) {
     plt <- plt +
       ggplot2::geom_col(position = ggplot2::position_dodge()) +
-      viridis::scale_fill_viridis(discrete = TRUE, name = 'Legend') +
       ggplot2::ggtitle(paste0(
         var_title,
         ' by ',
@@ -247,7 +253,6 @@ plot_stop_crosstab <- function(
     plt <- plt +
       ggplot2::geom_col(position = ggplot2::position_dodge()) +
       ggplot2::facet_wrap(ggplot2::vars(facet)) +
-      viridis::scale_fill_viridis(discrete = TRUE, name = 'Legend') +
       ggplot2::ggtitle(paste0(
         var_title,
         ' by ',
@@ -276,5 +281,23 @@ plot_stop_crosstab <- function(
       ) +
       ServicePlanningFunctions::style_kcm()
   }
+
+  if (color_palette == "kcm") {
+    plt <- plt +
+      ServicePlanningFunctions::style_kcm_colors_default(
+        color_palette_direction = color_palette_direction
+      ) +
+      ggplot2::scale_y_continuous(labels = scales::label_comma())
+  } else {
+    plt <- plt +
+      viridis::scale_fill_viridis(
+        discrete = TRUE,
+        name = 'Legend',
+        option = color_palette,
+        direction = color_palette_direction
+      ) +
+      ggplot2::scale_y_continuous(labels = scales::label_comma())
+  }
+
   plt
 }
