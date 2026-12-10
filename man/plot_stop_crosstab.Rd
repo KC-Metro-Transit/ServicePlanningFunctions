@@ -9,9 +9,11 @@ plot_stop_crosstab(
   service_change_num,
   route,
   stop_id = "All",
+  day = c("Weekday", "Saturday", "Sunday"),
   time_period = c("AM", "PM", "MID", "XEV", "XNT"),
   x_axis = "period",
-  activity_type = "ons"
+  activity_type = "ons",
+  split_by = NULL
 )
 }
 \arguments{
@@ -23,11 +25,15 @@ plot_stop_crosstab(
 
 \item{stop_id}{A vector of stop IDs or "All" if all stops on a route are of interest. Defaults to "All"}
 
+\item{day}{Character. Day of the week. Weekday, Saturday, Sunday.}
+
 \item{time_period}{Character. AM, PM, MID, XEV. XNT.}
 
 \item{x_axis}{Character. Grouping variable based on columns found in output from get_stop_ridership(). period, hour, route, route_name.}
 
 \item{activity_type}{Character. ons - Average Daily Boarding, offs - Average Daily Alightings, rider - Total Stop Activity}
+
+\item{split_by}{Character. Variable to split plots by based on columns found in output from get_trip_ridership. day, period. Defaults to no splitting.}
 }
 \value{
 A ggplot2 plot of ons, offs, and load by Select Variable and Service Change from get_stop_ridership()
