@@ -9,6 +9,7 @@
 #' @param service_change_num Numeric. The three-digit identifier of the service change.
 #'  Can accept multiple values as a vector if you are returning a table. For maps, select one service change at a time.
 #' @param route Numeric.  The route identifiers of interest. Optional.
+#' @param sched_day_type_coded_num Numeric. Day of the week. 0 - Weekday, 1 - Saturday, 2 - Sunday. Defaults to Weekday.
 #' @param time_period Character. AM, PM, MID, XEV. XNT.
 #' @param activity_type Character. ons - Average Daily Boarding, offs - Average Daily Alightings, avg_lod - Average Max Load.
 #' @param data_source Character. Specify which areas to show. Options are "block_group", "tract", "LOCUS" or "King County Council Districts".
@@ -23,6 +24,7 @@ sum_stop_ridership_by_area <- function(
   route = "All",
   tbird_connection,
   return_type = 'interactive_map',
+  sched_day_type_coded_num = 0,
   time_period = c("AM", "PM", "MID", "XEV", "XNT"),
   activity_type = 'ons',
   data_source = 'LOCUS'
@@ -34,13 +36,14 @@ sum_stop_ridership_by_area <- function(
     route = route,
     tbird_connection = tbird_connection,
     return_type = "table",
+    sched_day_type_coded_num = sched_day_type_coded_num,
     time_period = time_period,
     activity_type = activity_type,
     data_source = data_source
   )
 
   summed_stop_ridership <- stop_data |>
-    dplyr::group_by(service, service_change_num, name, variable) |>
+    dplyr::group_by(service, service_change_num, day, name, variable) |>
     sf::st_drop_geometry() |>
     dplyr::summarise(sum_value = sum(value, na.rm = T)) |>
     tidyr::drop_na(sum_value)
@@ -50,10 +53,15 @@ sum_stop_ridership_by_area <- function(
   } else if (return_type == "interactive_map") {
     if (length(service_change_num) != 1) {
       cli::cli_abort(message = "Choose only 1 service change for each map.")
+    } else if (length(sched_day_type_coded_num) > 1) {
+      cli::cli_abort(message = "Choose only 1 day type for each map.")
     } else {
-      map_type_label <- stringr::str_flatten_comma(unique(
-        summed_stop_ridership$variable
-      ))
+      map_type_label <- paste0(
+        stringr::str_flatten_comma(unique(summed_stop_ridership$variable)),
+        ' (',
+        stringr::str_flatten_comma(unique(summed_stop_ridership$day)),
+        ')'
+      )
 
       time_period_data <- factor(
         unique(time_period),
