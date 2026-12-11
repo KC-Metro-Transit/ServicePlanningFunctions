@@ -31,19 +31,10 @@ get_route_productivity <- function(
   filter_routes = FALSE,
   route = NULL
 ) {
-  current_service_change_df <- DBI::dbGetQuery(
+  productivity_service_changes <- DBI::dbGetQuery(
     tbird_connection,
-    glue::glue_sql(
-      "select service_change_num 
-            from edw.dim_date
-             where full_date =  cast(({vals1*}) as date)
-            ",
-      vals1 = lubridate::today(),
-      .con = tbird_connection
-    )
-  )
-
-  current_service_change <- as.numeric(current_service_change_df$service_change)
+    "select distinct service_change_num from dp.trip_productivity"
+  )$service_change_num
 
   route_classification <- DBI::dbGetQuery(
     tbird_connection,
@@ -66,7 +57,7 @@ get_route_productivity <- function(
   # if you are getting data for the current service change or if you want data to be grouped by day part, you need to use dp.vw_trip_summary.
   if (
     period_type == "service_guidelines" &
-      current_service_change %in% service_change &
+      !(all(service_change %in% productivity_service_changes)) &
       length(service_change) == 1
   ) {
     trip_productivity <- DBI::dbGetQuery(
@@ -157,7 +148,7 @@ get_route_productivity <- function(
       )
   } else if (
     period_type == "service_guidelines" &
-      !(current_service_change %in% service_change)
+      all(service_change %in% productivity_service_changes)
   ) {
     #use dp.trip_productivity for official productivity numbers for past service changes
     trip_productivity <- DBI::dbGetQuery(
@@ -205,12 +196,16 @@ get_route_productivity <- function(
       dplyr::mutate(dplyr::across(platform_miles:ons, ~ as.numeric(.)))
   } else if (
     (period_type == "service_guidelines" &
-      current_service_change %in% service_change &
+      !all(service_change %in% productivity_service_changes) &
       length(service_change) != 1)
   ) {
     #get both trip_productivity data for past sc and vw_trip_summary for current sc. Warn user about multiple data sources
     past_service_changes <- service_change[
-      !service_change %in% current_service_change
+      service_change %in% productivity_service_changes
+    ]
+
+    current_service_changes <- service_change[
+      !(service_change %in% productivity_service_changes)
     ]
 
     trip_productivity_past <- DBI::dbGetQuery(
@@ -278,7 +273,7 @@ get_route_productivity <- function(
                                   [SERVICE_RTE_NUM],  
                                    [EXPRESS_LOCAL_CD],
                                   [SCHED_DAY_TYPE_CODED_NUM], [DAY_PART_CD]",
-        vals1 = current_service_change,
+        vals1 = current_service_changes,
         vals2 = sched_day_type_coded_num,
         .con = tbird_connection
       )
@@ -618,7 +613,7 @@ get_route_productivity <- function(
 
     if (
       (period_type == "service_guidelines" &
-        current_service_change %in% service_change &
+        !all(service_change %in% productivity_service_changes) &
         length(service_change) != 1)
     ) {
       route_productivity_df <- dplyr::bind_rows(
@@ -631,7 +626,7 @@ get_route_productivity <- function(
       )
     } else if (
       (period_type == "service_guidelines" &
-        current_service_change %in% service_change &
+        !all(service_change %in% productivity_service_changes) &
         length(service_change) == 1)
     ) {
       route_productivity_df <- trip_productivity
@@ -753,7 +748,7 @@ get_route_productivity <- function(
         yr = stringr::str_replace(service_change_num, "[1-3]$", ""), # Extract Year Digits
         season_num = stringr::str_extract(service_change_num, "[1-3]$"), # Extract Season Digit
         # Convert Season Digit to Text
-        season = dplyr::case_match(
+        season = dplyr::recode_values(
           season_num,
           "1" ~ "Spring",
           "2" ~ "Summer",
