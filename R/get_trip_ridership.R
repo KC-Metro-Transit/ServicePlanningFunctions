@@ -101,8 +101,8 @@ SELECT [SERVICE_CHANGE_NUM]
       year = dplyr::case_when(
         yr > 90 ~ stringr::str_c("19", yr), # 1991-1999
         yr == "" ~ "2000", # 2000
-        yr %in% 1:10 ~ stringr::str_c("200", yr), # 2001-2009
-        yr >= 10 ~ stringr::str_c("20", yr), # > 2010
+        yr %in% 1:9 ~ stringr::str_c("200", yr), # 2001-2009
+        yr >= 10 ~ stringr::str_c("20", yr), # >= 2010
         TRUE ~ NA
       ),
       day = factor(day, levels = c("Weekday", "Saturday", "Sunday")),
