@@ -9,6 +9,7 @@
 #' @param service_change_num Numeric. The three-digit identifier of the service change.
 #'  Can accept multiple values as a vector if you are returning a table. For maps, select one service change at a time.
 #' @param route Numeric.  The route identifiers of interest. Optional.
+#' @param sched_day_type_coded_num Numeric. Day of the week. 0 - Weekday, 1 - Saturday, 2 - Sunday. Defaults to Weekday. Can accept multiple values as a vector.
 #' @param time_period Character. AM, PM, MID, XEV. XNT.
 #' @param activity_type Character. ons - Average Daily Boarding, offs - Average Daily Alightings, avg_lod - Average Max Load.
 #' @param data_source Character. Specify which areas to show. Options are "block_group", "tract", "LOCUS" or "King County Council Districts".
@@ -23,6 +24,7 @@ get_stop_ridership_by_area <- function(
   route = "All",
   tbird_connection,
   return_type = 'interactive_map',
+  sched_day_type_coded_num = 0,
   time_period = c("AM", "PM", "MID", "XEV", "XNT"),
   activity_type = 'ons',
   data_source = 'LOCUS'
@@ -42,6 +44,7 @@ get_stop_ridership_by_area <- function(
     service_change_num = service_change_num,
     stop_id = stop_ids,
     route = route,
+    sched_day_type_coded_num = sched_day_type_coded_num,
     tbird_connection = tbird_connection
   ) %>%
     dplyr::filter(
@@ -52,8 +55,8 @@ get_stop_ridership_by_area <- function(
 
   routes_at_stop <- rides |>
     dplyr::filter(service_change_num %in% .env$service_change_num) |>
-    dplyr::distinct(stop_id, route_name, service) |>
-    dplyr::group_by(stop_id, service) |>
+    dplyr::distinct(stop_id, route_name, service, day) |>
+    dplyr::group_by(stop_id, service, day) |>
     dplyr::mutate(routes_at_stop = toString(sort(route_name))) |>
     dplyr::ungroup() |>
     dplyr::select(-route_name) |>
@@ -63,6 +66,7 @@ get_stop_ridership_by_area <- function(
     dplyr::group_by_at(dplyr::vars(
       service_change_num,
       service,
+      day,
       stop_id,
       bearing_cd,
       host_street_nm,
@@ -71,6 +75,7 @@ get_stop_ridership_by_area <- function(
     dplyr::select(
       service_change_num,
       service,
+      day,
       stop_id,
       bearing_cd,
       host_street_nm,
@@ -104,7 +109,7 @@ get_stop_ridership_by_area <- function(
     dplyr::left_join(plot_data, by = c("stop_id" = "stop_id")) |>
     dplyr::left_join(
       routes_at_stop,
-      by = c("stop_id", "service")
+      by = c("stop_id", "service", "day")
     ) |>
     tidyr::drop_na(value) |>
     sf::st_transform(4326)
@@ -114,8 +119,15 @@ get_stop_ridership_by_area <- function(
   } else if (return_type == "interactive_map") {
     if (length(service_change_num) != 1) {
       cli::cli_abort(message = "Choose only 1 service change for each map.")
+    } else if (length(sched_day_type_coded_num) > 1) {
+      cli::cli_abort(message = "Choose only 1 day type for each map.")
     } else {
-      map_type_label <- stringr::str_flatten_comma(unique(plot_data$variable))
+      map_type_label <- paste0(
+        stringr::str_flatten_comma(unique(plot_data$variable)),
+        ' (',
+        stringr::str_flatten_comma(unique(plot_data$day)),
+        ')'
+      )
 
       time_period_data <- factor(
         unique(rides$period),
