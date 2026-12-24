@@ -9,12 +9,16 @@ plot_segment_ridership(
   dataframe,
   service_change_num,
   route,
+  day = "Weekday",
   time_period = c("AM", "PM", "MID", "XEV", "XNT"),
   direction = c("I", "O"),
   x_axis = "period",
   activity_type = "ons",
   start_stop,
-  end_stop
+  end_stop,
+  split_by = NULL,
+  color_palette = "viridis",
+  color_palette_direction = 1
 )
 }
 \arguments{
@@ -23,6 +27,8 @@ plot_segment_ridership(
 \item{service_change_num}{Numeric. The three-digit identifier of the service change. Can accept multiple values as a vector.}
 
 \item{route}{Numeric. The route identifiers of interest. Values to be treated as characters to allow for non-numeric route identifiers. Can accept multiple values as a vector.}
+
+\item{day}{Character. Day of the week. Weekday, Saturday, Sunday.}
 
 \item{time_period}{Character. AM, PM, MID, XEV. XNT.}
 
@@ -35,6 +41,15 @@ plot_segment_ridership(
 \item{start_stop}{Numeric. Stop at the beginning of the segment of interest. Will be included in results.}
 
 \item{end_stop}{Numeric. Stop at the end of the segment of interest. Will be included in results.}
+
+\item{split_by}{Character. Variable to split plots by based on columns found in output from get_trip_ridership. day, period. Defaults to no splitting.}
+
+\item{color_palette}{Character.A character string indicating the color map option to use. Nine options are available: "kcm", "magma", "inferno", "plasma",
+"viridis", "cividis", "rocket" , "mako"  or "turbo" .}
+
+\item{color_palette_direction}{Numeric.     Sets the order of colors in the scale. If 1, the default,
+colors are as output by viridis_pal. If -1, the order of colors is reversed. If the color_palette is "kcm", options are 0 - 4 and will control the order
+of colors assigned to groups.}
 }
 \value{
 A ggplot2 plot of ons, offs, and load by Select Variable and Service Change from get_stop_ridership()
