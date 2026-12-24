@@ -11,7 +11,7 @@
 #' @param activity_type Character. ons - Average Daily Boarding, offs - Average Daily Alightings, rider - Total Stop Activity
 #' @param start_stop Numeric. Stop at the beginning of the segment of interest. Will be included in results.
 #' @param end_stop Numeric. Stop at the end of the segment of interest. Will be included in results.
-#' @param split_by Character. Variable to split plots by based on columns found in output from get_trip_ridership. day, period. Defaults to no splitting.
+#' @param split_by Character. Variable to split plots by based on columns found in output from get_stop_ridership(). day, period. Defaults to no splitting.
 #' @param color_palette Character.A character string indicating the color map option to use. Nine options are available: "kcm", "magma", "inferno", "plasma",
 #' "viridis", "cividis", "rocket" , "mako"  or "turbo" .
 #' @param color_palette_direction Numeric. 	Sets the order of colors in the scale. If 1, the default,

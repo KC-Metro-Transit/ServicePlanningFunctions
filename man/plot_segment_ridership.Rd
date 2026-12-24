@@ -42,7 +42,7 @@ plot_segment_ridership(
 
 \item{end_stop}{Numeric. Stop at the end of the segment of interest. Will be included in results.}
 
-\item{split_by}{Character. Variable to split plots by based on columns found in output from get_trip_ridership. day, period. Defaults to no splitting.}
+\item{split_by}{Character. Variable to split plots by based on columns found in output from get_stop_ridership(). day, period. Defaults to no splitting.}
 
 \item{color_palette}{Character.A character string indicating the color map option to use. Nine options are available: "kcm", "magma", "inferno", "plasma",
 "viridis", "cividis", "rocket" , "mako"  or "turbo" .}

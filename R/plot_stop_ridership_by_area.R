@@ -12,7 +12,7 @@
 #' @param activity_type Character. ons - Average Daily Boarding, offs - Average Daily Alightings, rider - Total Stop Activity
 #' @param data_source Character. Specify which areas to show. Options are 'LOCUS' or 'King County Council Districts'
 #' @param x_axis Character. Grouping variable based on columns found in output from get_stop_ridership(). period, hour, route, route_name.
-#' @param split_by Character. Variable to split plots by based on columns found in output from get_st_ridership. day, period. Defaults to no splitting.
+#' @param split_by Character. Variable to split plots by based on columns found in output from get_stop_ridership(). day, period. Defaults to no splitting.
 #' @param color_palette Character.A character string indicating the color map option to use. Nine options are available: "kcm", "magma", "inferno", "plasma",
 #' "viridis", "cividis", "rocket" , "mako"  or "turbo" .
 #' @param color_palette_direction Numeric. 	Sets the order of colors in the scale. If 1, the default,

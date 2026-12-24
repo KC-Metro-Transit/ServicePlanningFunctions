@@ -41,7 +41,7 @@ plot_stop_ridership_by_area(
 
 \item{x_axis}{Character. Grouping variable based on columns found in output from get_stop_ridership(). period, hour, route, route_name.}
 
-\item{split_by}{Character. Variable to split plots by based on columns found in output from get_st_ridership. day, period. Defaults to no splitting.}
+\item{split_by}{Character. Variable to split plots by based on columns found in output from get_stop_ridership(). day, period. Defaults to no splitting.}
 
 \item{color_palette}{Character.A character string indicating the color map option to use. Nine options are available: "kcm", "magma", "inferno", "plasma",
 "viridis", "cividis", "rocket" , "mako"  or "turbo" .}
