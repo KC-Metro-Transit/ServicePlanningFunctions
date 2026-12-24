@@ -9,7 +9,7 @@
 #' @param time_period Character. AM, PM, MID, XEV. XNT.
 #' @param x_axis Character. Grouping variable based on columns found in output from get_stop_ridership(). period, hour, route, route_name.
 #' @param activity_type Character. ons - Average Daily Boarding, offs - Average Daily Alightings, rider - Total Stop Activity
-#' @param split_by Character. Variable to split plots by based on columns found in output from get_trip_ridership. day, period. Defaults to no splitting.
+#' @param split_by Character. Variable to split plots by based on columns found in output from get_stop_ridership(). day, period. Defaults to no splitting.
 #' @param color_palette Character.A character string indicating the color map option to use. Nine options are available: "kcm", "magma", "inferno", "plasma",
 #' "viridis", "cividis", "rocket" , "mako"  or "turbo" .
 #' @param color_palette_direction Numeric. 	Sets the order of colors in the scale. If 1, the default,
@@ -65,6 +65,13 @@ plot_stop_crosstab <- function(
       ) %>%
       dplyr::rename(period = time_period_at_stop)
   }
+
+  # Can not combine day type values together. Must be separated by x-axis or by facet.
+  if (length(unique(data$day)) > 1 & x_axis != 'day') {
+    cli::cli_alert(text = "Multiple day types found. Facetting by day type.")
+    split_by <- 'day'
+  }
+
   if (is.null(split_by)) {
     plot_data <- data %>%
       dplyr::group_by_at(dplyr::vars(service_change_num, service, x_axis)) %>%

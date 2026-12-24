@@ -35,7 +35,7 @@ plot_stop_crosstab(
 
 \item{activity_type}{Character. ons - Average Daily Boarding, offs - Average Daily Alightings, rider - Total Stop Activity}
 
-\item{split_by}{Character. Variable to split plots by based on columns found in output from get_trip_ridership. day, period. Defaults to no splitting.}
+\item{split_by}{Character. Variable to split plots by based on columns found in output from get_stop_ridership(). day, period. Defaults to no splitting.}
 
 \item{color_palette}{Character.A character string indicating the color map option to use. Nine options are available: "kcm", "magma", "inferno", "plasma",
 "viridis", "cividis", "rocket" , "mako"  or "turbo" .}
