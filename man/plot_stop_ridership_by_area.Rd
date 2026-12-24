@@ -10,10 +10,14 @@ plot_stop_ridership_by_area(
   service_change_num,
   route = "All",
   tbird_connection,
+  sched_day_type_coded_num = 0,
   time_period = c("AM", "PM", "MID", "XEV", "XNT"),
   activity_type = "ons",
   data_source = "LOCUS",
-  x_axis = "period"
+  x_axis = "period",
+  split_by = NULL,
+  color_palette = "viridis",
+  color_palette_direction = 1
 )
 }
 \arguments{
@@ -27,6 +31,8 @@ plot_stop_ridership_by_area(
 
 \item{tbird_connection}{The connection object created by connect_to_tbird()}
 
+\item{sched_day_type_coded_num}{Numeric. Day of the week. 0 - Weekday, 1 - Saturday, 2 - Sunday. Defaults to Weekday. Can accept multiple values as a vector.}
+
 \item{time_period}{Character. AM, PM, MID, XEV. XNT.}
 
 \item{activity_type}{Character. ons - Average Daily Boarding, offs - Average Daily Alightings, rider - Total Stop Activity}
@@ -34,6 +40,15 @@ plot_stop_ridership_by_area(
 \item{data_source}{Character. Specify which areas to show. Options are 'LOCUS' or 'King County Council Districts'}
 
 \item{x_axis}{Character. Grouping variable based on columns found in output from get_stop_ridership(). period, hour, route, route_name.}
+
+\item{split_by}{Character. Variable to split plots by based on columns found in output from get_st_ridership. day, period. Defaults to no splitting.}
+
+\item{color_palette}{Character.A character string indicating the color map option to use. Nine options are available: "kcm", "magma", "inferno", "plasma",
+"viridis", "cividis", "rocket" , "mako"  or "turbo" .}
+
+\item{color_palette_direction}{Numeric.     Sets the order of colors in the scale. If 1, the default,
+colors are as output by viridis_pal. If -1, the order of colors is reversed. If the color_palette is "kcm", options are 0 - 4 and will control the order
+of colors assigned to groups.}
 }
 \value{
 A ggplot2 plot showing ons, offs or total ridership at stops based on selected parameters.
